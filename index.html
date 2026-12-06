@@ -125,7 +125,7 @@ ru:{app:'ТН ВЭД ЕАЭС',sub:'Классификатор товаров ·
  wz2b:'Вставить из буфера',wzPh:'AIza…',wz3:'Проверить и подключить',wzChk:'Проверяю ключ…',wzOk:'Gemini подключён! Можно фотографировать.',wzBad:'Ключ не подошёл: ',
  wzSkip:'Позже — пока искать текстом',prov:'Сервис ИИ',provG:'Google Gemini (ключ пользователя, бесплатно)',provO:'OpenRouter (платный ключ)',wzAgain:'Подключить Gemini заново',gmOn:'Gemini подключён',
  phCancel:'Отмена',phStop:'Отменено.',phSlow:'Модель отвечала дольше минуты — пробую другую.',
- gmBusy:'Бесплатный лимит Gemini на сегодня исчерпан. Попробуйте позже или найдите код через «Поиск»',gmNone:'Ни одна модель Gemini не доступна на бесплатном тарифе этого ключа.',
+ gmBusy:'Бесплатный лимит Gemini на сегодня исчерпан. Попробуйте позже или найдите код через «Поиск»',gmNone:'Google не даёт этому ключу бесплатных запросов (лимит 0 у всех моделей). Так бывает в некоторых странах и на новых аккаунтах. Что сделать: в Google AI Studio откройте «Billing» и подключите оплату — платит владелец ключа, одно фото стоит доли цента. Пока можно искать код через «Поиск».',
  demo:'ДЕМО',items:'позиций',
  demoBan:'Сейчас загружен демо-набор (17 позиций, без ставок). Во вкладке «Данные» загрузите полный классификатор ЕТТ ЕАЭС.',
  heroH:'Найдите код ТН ВЭД',heroP:'Введите название товара на русском или кыргызском либо первые цифры кода. Работает без интернета.',
@@ -155,7 +155,7 @@ ky:{app:'ЕАЭБ ТЭИ ТН',sub:'Товарлардын классифика�
  wz2b:'Буферден коюу',wzPh:'AIza…',wz3:'Текшерип туташтыруу',wzChk:'Ачкыч текшерилүүдө…',wzOk:'Gemini туташты! Сүрөткө тартсаңыз болот.',wzBad:'Ачкыч туура эмес: ',
  wzSkip:'Кийин — азырынча текст менен издөө',prov:'ЖИ кызматы',provG:'Google Gemini (колдонуучунун ачкычы, акысыз)',provO:'OpenRouter (акылуу ачкыч)',wzAgain:'Gemini’ни кайра туташтыруу',gmOn:'Gemini туташкан',
  phCancel:'Жокко чыгаруу',phStop:'Жокко чыгарылды.',phSlow:'Модель бир мүнөттөн ашык жооп берген жок — башкасын сынап жатам.',
- gmBusy:'Gemini’нин бүгүнкү акысыз лимити бүттү. Кийинчерээк аракет кылыңыз же кодду «Издөө» аркылуу табыңыз',gmNone:'Бул ачкычтын акысыз тарифинде бир дагы Gemini модели жеткиликсиз.',
+ gmBusy:'Gemini’нин бүгүнкү акысыз лимити бүттү. Кийинчерээк аракет кылыңыз же кодду «Издөө» аркылуу табыңыз',gmNone:'Google бул ачкычка акысыз суроо бербейт (бардык моделдерде лимит 0). Бул айрым өлкөлөрдө жана жаңы аккаунттарда болот. Эмне кылуу керек: Google AI Studio’до «Billing» бөлүмүн ачып, төлөмдү туташтырыңыз — ачкычтын ээси төлөйт, бир сүрөт центтин бир бөлүгү турат. Азырынча кодду «Издөө» аркылуу издесеңиз болот.',
  demo:'ДЕМО',items:'позиция',
  demoBan:'Азыр демо-топтом жүктөлгөн (17 позиция, ставкасыз). «Маалымат» бөлүмүндө ЕАЭБ БББнын толук классификаторун жүктөңүз.',
  heroH:'ТЭИ ТН кодун табыңыз',heroP:'Товардын атын орусча же кыргызча же кодунун алгачкы цифраларын жазыңыз. Интернетсиз иштейт.',
@@ -380,7 +380,7 @@ async function gmCall(text,img){
   const queue=saved?[saved]:[];
   for(let tries=0;tries<6;tries++){
     let model=queue.shift();
-    if(!model){if(!list){list=(await gmModels(key)).filter(m=>!gmBad().includes(m)&&m!==saved);queue.push(...list)}model=queue.shift()}
+    if(!model){if(!list){const all=await gmModels(key);list=all.filter(m=>!gmBad().includes(m)&&m!==saved);if(!list.length){localStorage.removeItem('gm_bad');list=all.slice(0,3)}queue.push(...list)}model=queue.shift()}
     if(!model)break;
     PH.model=model;const el=document.getElementById('pm');if(el)el.textContent=model;
     let think=!localStorage.getItem('gm_nothink'),r=await go(model,think),j=await r.json().catch(()=>({}));
@@ -397,7 +397,7 @@ async function gmCall(text,img){
       throw new Error(L().gmBusy+(w?' (~'+(w[1]?w[1].replace('h',' ч '):'')+(w[2]?w[2].replace('m',' мин'):(w[1]?'':w[3]+' с'))+')':''))}
     throw new Error(msg);
   }
-  throw new Error(L().gmNone+' '+last.slice(0,160));
+  throw new Error(L().gmNone);
 }
 async function orCall(text,img){
   const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:AbortSignal.any?AbortSignal.any([PH.ctrl.signal,AbortSignal.timeout(90000)]):PH.ctrl.signal,
