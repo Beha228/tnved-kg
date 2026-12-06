@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2d52">
+<title>ТН ВЭД ЕАЭС</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--navy:#0f2d52;--navy2:#1b4a82;--gold:#d4a23a;--gold2:#f0cf7e;--bg:#eef1f6;--card:#fff;--ink:#17202e;--mut:#6a7586;--line:#e2e7ee;--red:#c8312b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px}
+.top{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:14px 16px 18px;position:sticky;top:0;z-index:10;box-shadow:0 4px 18px rgba(15,45,82,.25);border-bottom:3px solid var(--gold)}
+.bar{display:flex;align-items:center;gap:10px;max-width:780px;margin:0 auto 12px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--gold2),var(--gold));display:grid;place-items:center;color:var(--navy);font-weight:800;font-size:15px;flex:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.ttl{flex:1;min-width:0}
+.ttl b{display:block;font-size:17px;letter-spacing:.2px}
+.ttl span{display:block;font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang{display:flex;background:rgba(255,255,255,.14);border-radius:10px;padding:3px;flex:none}
+.lang button{border:0;background:none;color:#fff;font-weight:700;font-size:13px;padding:6px 11px;border-radius:8px;opacity:.75}
+.lang button.on{background:#fff;color:var(--navy);opacity:1}
+.sw{max-width:780px;margin:0 auto;position:relative}
+.sw svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:var(--mut);fill:none;stroke-width:2}
+#q{width:100%;border:0;border-radius:14px;padding:14px 40px 14px 44px;font-size:17px;box-shadow:0 6px 16px rgba(0,0,0,.18);outline:none}
+#q:focus{box-shadow:0 0 0 3px var(--gold2),0 6px 16px rgba(0,0,0,.18)}
+#x{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#e5e9ef;color:var(--mut);width:28px;height:28px;border-radius:50%;font-size:16px;display:none}
+main{max-width:780px;margin:0 auto;padding:14px}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 2px rgba(15,45,82,.06),0 4px 14px rgba(15,45,82,.05);border:1px solid var(--line)}
+.res{cursor:pointer;display:flex;gap:12px;align-items:flex-start;transition:transform .12s,box-shadow .12s;animation:up .25s both}
+.res:active{transform:scale(.985)}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ico{flex:none;width:44px;height:44px;border-radius:12px;background:#e9eff8;display:grid;place-items:center;font-size:22px}
+.bd{flex:1;min-width:0}
+.code{display:inline-block;font:700 15px ui-monospace,Consolas,monospace;color:var(--navy);background:#e9eff8;border-radius:8px;padding:2px 9px;letter-spacing:.4px}
+.code.full{background:linear-gradient(135deg,#fbefcf,#f4d98d);color:#5b4208}
+.name{margin-top:6px;font-size:16px}
+.path{font-size:13px;color:var(--mut);margin-top:5px}
+.chev{align-self:center;color:#b3bccb;font-size:22px}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:20px;padding:2px 9px;margin-left:6px;background:#e5f4ec;color:#1b6b43}
+.pill.n{background:#eef1f6;color:var(--mut)}
+mark{background:#ffe08a;border-radius:3px;padding:0 1px;color:inherit}
+.hero{text-align:center;padding:26px 10px 10px}
+.hero .big{font-size:46px}
+.hero h2{margin:6px 0 4px;font-size:20px;color:var(--navy)}
+.hero p{margin:0 auto;max-width:420px;color:var(--mut);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:22px;padding:8px 14px;font-size:14px;color:var(--navy);box-shadow:0 1px 3px rgba(15,45,82,.06)}
+.stat{display:flex;gap:10px;margin:18px 0 4px}
+.stat div{flex:1;background:#fff;border-radius:14px;padding:12px;text-align:center;border:1px solid var(--line)}
+.stat b{display:block;font-size:20px;color:var(--navy)}.stat span{font-size:12px;color:var(--mut)}
+.banner{display:flex;gap:10px;background:linear-gradient(135deg,#fff7e3,#fdeec6);border:1px solid #efd48d;color:#6d4a07;border-radius:14px;padding:11px 13px;margin-bottom:12px;font-size:14px}
+.crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;font-size:14px}
+.crumb a{background:#fff;border:1px solid var(--line);color:var(--navy);padding:4px 11px;border-radius:20px;cursor:pointer}
+.crumb i{color:#aab3c2;font-style:normal}
+.det{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;border-radius:18px;padding:18px;margin-bottom:12px;box-shadow:0 8px 22px rgba(15,45,82,.25)}
+.det .bigc{font:800 28px ui-monospace,Consolas,monospace;letter-spacing:1px;color:var(--gold2)}
+.det .nm{font-size:18px;margin-top:6px}
+.det .nm2{font-size:14px;opacity:.7;margin-top:4px}
+.det .tr{margin-top:12px;font-size:13px;opacity:.85}.det .tr a{color:var(--gold2);cursor:pointer;display:block;padding:2px 0}
+.row{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border:0}.row span{color:var(--mut)}.row b{text-align:right;font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:600;background:#fff;color:var(--navy);border:1px solid var(--line);flex:1;min-width:130px}
+.btn.p{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#3d2c05;border:0;box-shadow:0 4px 10px rgba(212,162,58,.35)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+input.f{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#f8fafc}
+input.f:focus{outline:2px solid var(--gold);background:#fff}
+.sum{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:6px 16px}
+.sum .row{border-color:rgba(255,255,255,.15)}.sum .row span{color:rgba(255,255,255,.7)}
+.sum .tot b{font-size:22px;color:var(--gold2)}
+.hint{color:var(--mut);font-size:14px;text-align:center;padding:26px 10px}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;display:flex;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-radius:20px;box-shadow:0 8px 28px rgba(15,45,82,.22);border:1px solid var(--line);padding:5px;z-index:10}
+nav button{flex:1;border:0;background:none;padding:8px 2px;border-radius:15px;color:var(--mut);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:20px}
+nav button.on{background:var(--navy);color:#fff}
+.foot{text-align:center;color:var(--mut);font-size:12px;padding:10px 20px 0}
+.shot{display:block;border:2px dashed #b9c6d8;border-radius:18px;background:#f7f9fc;text-align:center;padding:28px 14px;cursor:pointer;color:var(--navy)}
+.shot .big{font-size:48px}.shot b{display:block;font-size:17px;margin-top:4px}.shot span{font-size:13px;color:var(--mut)}
+.prev{width:100%;max-height:340px;object-fit:contain;border-radius:14px;background:#0f2d52;display:block}
+textarea.f{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:15px;background:#f8fafc;resize:vertical;min-height:64px}
+.spin{width:38px;height:38px;border:4px solid #dbe3ee;border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ai{display:inline-block;font-size:11px;font-weight:700;background:#efe6ff;color:#5a2fb0;border-radius:20px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.conf{height:8px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin-top:12px}.conf i{display:block;height:100%;background:var(--gold2)}
+.q li{margin:4px 0}.alt{cursor:pointer}
+.herob{margin:18px auto 0;max-width:340px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}
+select.f{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:#f8fafc}
+.toast{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);background:#17202e;color:#fff;padding:9px 18px;border-radius:24px;z-index:20;font-size:14px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="bar">
+    <div class="logo">ТН</div>
+    <div class="ttl"><b id="t1"></b><span id="t2"></span></div>
+    <div class="lang"><button data-l="ru">RU</button><button data-l="ky">КЫ</button></div>
+  </div>
+  <div class="sw">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="q" type="search" autocomplete="off" enterkeyhint="search">
+    <button id="x" aria-label="×">×</button>
+  </div>
+</div>
+<main id="v"></main>
+<nav id="nav"></nav>
+
+<script>
+/* ===== Тексты ===== */
+const T={
+ru:{app:'ТН ВЭД ЕАЭС',sub:'Классификатор товаров · ЕТТ ЕАЭС · Кыргызстан',ph:'Название товара или код, напр. 8517',
+ nav:{photo:'Фото',search:'Поиск',tree:'Структура',calc:'Платежи',data:'Данные'},
+ phH:'Код по фотографии',phP:'Сфотографируйте товар или этикетку. ИИ определит товар и предложит код ТН ВЭД с обоснованием.',
+ phTake:'Сфотографировать',phPick:'или выбрать из галереи',phMore:'Уточнение (необязательно): материал, назначение, состав, как используется',
+ phGo:'Определить код',phRe:'Другое фото',phWait:'Анализирую фото…',phNoKey:'Чтобы работало фото, во вкладке «Данные» введите ключ OpenRouter.',
+ phGoKey:'Открыть настройки',phItem:'Товар',phWhy:'Обоснование (ОПИ)',phAsk:'Уточните, чтобы код был точнее',phAlt:'Другие возможные коды',
+ phConf:'Уверенность',phCheck:'Код предложен ИИ. Обязательно сверьте с ЕТТ ЕАЭС перед декларированием.',phInBase:'есть в базе',phNotBase:'нет в загруженной базе',
+ phErr:'Не удалось получить ответ: ',phAgain:'Повторить',
+ aiH:'Распознавание фото (ИИ)',aiP:'Нужен ключ OpenRouter (openrouter.ai → Keys). Ключ хранится только на этом устройстве.',aiKey:'Ключ OpenRouter',aiModel:'Модель',aiSave:'Сохранить',aiSaved:'Сохранено',aiDel:'Удалить ключ',
+ wzH:'Подключите Gemini — 1 минута',wzP:'Фото распознаёт Gemini от Google. Он бесплатный: каждый пользователь подключает свой Google-аккаунт, оплата и лимиты — его.',
+ wz1:'Войдите в Google и нажмите «Create API key»',wz1b:'Открыть Google AI Studio',wz2:'Скопируйте ключ (начинается на AIza…) и вернитесь сюда — приложение вставит его само',
+ wz2b:'Вставить из буфера',wzPh:'AIza…',wz3:'Проверить и подключить',wzChk:'Проверяю ключ…',wzOk:'Gemini подключён! Можно фотографировать.',wzBad:'Ключ не подошёл: ',
+ wzSkip:'Позже — пока искать текстом',prov:'Сервис ИИ',provG:'Google Gemini (ключ пользователя, бесплатно)',provO:'OpenRouter (платный ключ)',wzAgain:'Подключить Gemini заново',gmOn:'Gemini подключён',
+ demo:'ДЕМО',items:'позиций',
+ demoBan:'Сейчас загружен демо-набор (17 позиций, без ставок). Во вкладке «Данные» загрузите полный классификатор ЕТТ ЕАЭС.',
+ heroH:'Найдите код ТН ВЭД',heroP:'Введите название товара на русском или кыргызском либо первые цифры кода. Работает без интернета.',
+ tryIt:'Попробуйте',none:'Ничего не найдено. Попробуйте другое слово или откройте «Структура».',
+ sections:'Разделы',noSub:'Дальше подпозиций нет.',code:'Код',level:'Уровень',l10:'10 знаков (полный код)',lN:n=>n+' знака — нужна детализация до 10',
+ duty:'Ввозная пошлина',vat:'НДС',excise:'Акциз',unit:'Ед. измерения',note:'Примечание',
+ subs:'Подпозиции',calcBtn:'Платежи',copy:'Копировать код',copied:'Скопировано',back:'Назад',full:'полный код',
+ calcH:'Калькулятор платежей',calcP:'Ставки берутся из загруженного классификатора. Сверяйтесь с действующим ЕТТ.',
+ cCode:'Код товара',cVal:'Таможенная стоимость',cDuty:'Ввозная пошлина, % (пусто — из справочника)',cVat:'НДС, %',cGo:'Рассчитать',
+ dutyL:'Пошлина',vatL:'НДС (база: стоимость + пошлина)',tot:'Итого платежей',unk:'Ставка пошлины неизвестна — введите вручную.',
+ calcNote:'Специфические и комбинированные ставки, акцизы и антидемпинговые меры не учитываются.',
+ dataH:'Загрузить классификатор',dataP:'CSV (разделитель «;» или «,», UTF-8) или JSON. Колонки по заголовкам: код, наименование, наименование (кырг), пошлина, НДС, акциз, ед. изм., примечание. Из Excel: «Сохранить как → CSV UTF-8».',
+ now:'Сейчас в базе',demoSet:'демо-набор',loaded:'загружено',reset:'Вернуть встроенный ЕТТ',ok:'Готово: ',err:'Ошибка: ',
+ disc:'Код определяйте по ОПИ 1–6 ТН ВЭД и примечаниям к разделам и группам. Приложение — подсказка: решение о классификации принимает таможенный орган.',
+ cur:'Валюта: любая, как в стоимости'},
+ky:{app:'ЕАЭБ ТЭИ ТН',sub:'Товарлардын классификатору · ЕАЭБ БББ · Кыргызстан',ph:'Товардын аталышы же коду, мис. 8517',
+ nav:{photo:'Сүрөт',search:'Издөө',tree:'Түзүм',calc:'Төлөмдөр',data:'Маалымат'},
+ phH:'Сүрөт боюнча код',phP:'Товарды же анын этикеткасын сүрөткө тартыңыз. ЖИ товарды аныктап, ТЭИ ТН кодун негиздемеси менен сунуштайт.',
+ phTake:'Сүрөткө тартуу',phPick:'же галереядан тандоо',phMore:'Тактоо (милдеттүү эмес): материалы, максаты, курамы, кантип колдонулат',
+ phGo:'Кодду аныктоо',phRe:'Башка сүрөт',phWait:'Сүрөт талданууда…',phNoKey:'Сүрөт иштеши үчүн «Маалымат» бөлүмүндө OpenRouter ачкычын киргизиңиз.',
+ phGoKey:'Жөндөөлөрдү ачуу',phItem:'Товар',phWhy:'Негиздеме (ЖЧЭ)',phAsk:'Код так болушу үчүн тактаңыз',phAlt:'Башка мүмкүн болгон коддор',
+ phConf:'Ишеним',phCheck:'Кодду ЖИ сунуштады. Декларациялоодон мурун ЕАЭБ БББ менен сөзсүз салыштырыңыз.',phInBase:'базада бар',phNotBase:'жүктөлгөн базада жок',
+ phErr:'Жооп алынган жок: ',phAgain:'Кайталоо',
+ aiH:'Сүрөттү таануу (ЖИ)',aiP:'OpenRouter ачкычы керек (openrouter.ai → Keys). Ачкыч ушул түзмөктө гана сакталат.',aiKey:'OpenRouter ачкычы',aiModel:'Модель',aiSave:'Сактоо',aiSaved:'Сакталды',aiDel:'Ачкычты өчүрүү',
+ wzH:'Gemini’ни туташтырыңыз — 1 мүнөт',wzP:'Сүрөттү Google’дун Gemini’си тааныйт. Ал акысыз: ар бир колдонуучу өзүнүн Google аккаунтун туташтырат, төлөм жана лимиттер — өзүнүкү.',
+ wz1:'Google’га кирип, «Create API key» баскычын басыңыз',wz1b:'Google AI Studio’ну ачуу',wz2:'Ачкычты көчүрүп (AIza… менен башталат), бул жакка кайтыңыз — колдонмо өзү коёт',
+ wz2b:'Буферден коюу',wzPh:'AIza…',wz3:'Текшерип туташтыруу',wzChk:'Ачкыч текшерилүүдө…',wzOk:'Gemini туташты! Сүрөткө тартсаңыз болот.',wzBad:'Ачкыч туура эмес: ',
+ wzSkip:'Кийин — азырынча текст менен издөө',prov:'ЖИ кызматы',provG:'Google Gemini (колдонуучунун ачкычы, акысыз)',provO:'OpenRouter (акылуу ачкыч)',wzAgain:'Gemini’ни кайра туташтыруу',gmOn:'Gemini туташкан',
+ demo:'ДЕМО',items:'позиция',
+ demoBan:'Азыр демо-топтом жүктөлгөн (17 позиция, ставкасыз). «Маалымат» бөлүмүндө ЕАЭБ БББнын толук классификаторун жүктөңүз.',
+ heroH:'ТЭИ ТН кодун табыңыз',heroP:'Товардын атын орусча же кыргызча же кодунун алгачкы цифраларын жазыңыз. Интернетсиз иштейт.',
+ tryIt:'Байкап көрүңүз',none:'Эч нерсе табылган жок. Башка сөздү жазып көрүңүз же «Түзүм» бөлүмүн ачыңыз.',
+ sections:'Бөлүмдөр',noSub:'Андан ары подпозициялар жок.',code:'Код',level:'Деңгээл',l10:'10 белги (толук код)',lN:n=>n+' белги — 10го чейин тактоо керек',
+ duty:'Импорттук бажы алымы',vat:'КНС',excise:'Акциз',unit:'Ченөө бирдиги',note:'Эскертүү',
+ subs:'Подпозициялар',calcBtn:'Төлөмдөр',copy:'Кодду көчүрүү',copied:'Көчүрүлдү',back:'Артка',full:'толук код',
+ calcH:'Төлөмдөрдү эсептегич',calcP:'Ставкалар жүктөлгөн классификатордон алынат. Күчүндөгү БББ менен салыштырыңыз.',
+ cCode:'Товардын коду',cVal:'Бажылык баа',cDuty:'Импорттук алым, % (бош болсо — маалымдамадан)',cVat:'КНС, %',cGo:'Эсептөө',
+ dutyL:'Бажы алымы',vatL:'КНС (база: баа + алым)',tot:'Жалпы төлөм',unk:'Алымдын ставкасы белгисиз — өзүңүз киргизиңиз.',
+ calcNote:'Өзгөчө жана айкалышкан ставкалар, акциздер жана демпингге каршы чаралар эске алынбайт.',
+ dataH:'Классификаторду жүктөө',dataP:'CSV (бөлүүчү «;» же «,», UTF-8) же JSON. Мамычалар аталышы боюнча аныкталат: код, наименование, наименование (кырг), пошлина, НДС, акциз, ед. изм., примечание. Excel\'ден: «Башкача сактоо → CSV UTF-8».',
+ now:'Азыр базада',demoSet:'демо-топтом',loaded:'жүктөлгөн',reset:'Камтылган БББга кайтуу',ok:'Даяр: ',err:'Ката: ',
+ disc:'Кодду ТЭИ ТНдин 1–6 ЖЧЭ (жалпы чечмелөө эрежелери) жана бөлүм/топторго эскертүүлөр боюнча аныктаңыз. Колдонмо — кеңеш: классификациялоо жөнүндө чечимди бажы органы кабыл алат.',
+ cur:'Валюта: баанын валютасындай'}
+};
+let LANG=localStorage.getItem('lang')||'ru';
+const L=()=>T[LANG];
+
+/* ===== Демо ===== */
+const DEMO=[
+["01","Живые животные","Тирүү жаныбарлар"],["0101","Лошади, ослы, мулы и лошаки живые","Тирүү жылкылар, эшектер, качырлар"],
+["02","Мясо и пищевые мясные субпродукты","Эт жана тамак-аш эт субпродуктулары"],["0201","Мясо крупного рогатого скота, свежее или охлаждённое","Ири мүйүздүү малдын эти, жаңы же муздатылган"],
+["04","Молочная продукция; яйца птиц; мёд натуральный","Сүт азыктары; канаттуулардын жумурткалары; табигый бал"],["0401","Молоко и сливки, не сгущённые и без добавления сахара","Сүт жана каймак, коюлтулбаган жана кант кошулбаган"],
+["22","Алкогольные и безалкогольные напитки и уксус","Алкоголдук жана алкоголсуз ичимдиктер жана уксус"],["2204","Вина виноградные натуральные","Жүзүмдөн жасалган табигый шараптар"],
+["61","Предметы одежды и принадлежности к одежде, трикотажные","Токулган кийим жана кийим аксессуарлары"],["6109","Майки, фуфайки с рукавами и прочие нательные фуфайки, трикотажные","Футболкалар, майкалар жана башка ич кийим, токулган"],
+["84","Реакторы ядерные, котлы, оборудование и механические устройства","Ядролук реакторлор, казандар, жабдуу жана механикалык түзмөктөр"],["8471","Машины вычислительные и их блоки","Эсептөө машиналары жана алардын блоктору"],
+["85","Электрические машины и оборудование","Электр машиналары жана жабдуулар"],["8517","Аппараты телефонные, включая смартфоны","Телефон аппараттары, смартфондорду кошо алганда"],
+["8517130000","Смартфоны","Смартфондор"],
+["87","Средства наземного транспорта, кроме железнодорожного","Темир жолдон башка кургактык транспорт каражаттары"],["8703","Автомобили легковые и прочие моторные транспортные средства","Жеңил автомобилдер жана башка моторлуу транспорт каражаттары"]
+].map(([c,n,k])=>({c,n,k}));
+
+const DB={open(){return new Promise((ok,er)=>{const r=indexedDB.open('tnved',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)})},
+async get(k){const d=await this.open();return new Promise(ok=>{const r=d.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result)})},
+async set(k,v){const d=await this.open();return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok})}};
+
+let ITEMS=[],BY={},INFO={demo:true,date:''};
+let tab='search',treeCode='',calcCode='',openCode='';
+
+const norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/ө/g,'о').replace(/ү/g,'у').replace(/ң/g,'н');
+const digits=s=>String(s).replace(/\D/g,'');
+const stem=w=>w.length>6?w.slice(0,w.length-3):w.length>4?w.slice(0,w.length-2):w.length>3?w.slice(0,-1):w;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+function fmt(c){let o=c.slice(0,4);if(c.length>4)o+=' '+c.slice(4,6);if(c.length>6)o+=' '+c.slice(6,9);if(c.length>9)o+=' '+c.slice(9);return c.length<=2?c:o}
+const nm=it=>(LANG=='ky'&&it.k)?it.k:it.n;
+const nm2=it=>(LANG=='ky'?it.n:it.k)||'';
+function icon(c){const g=+c.slice(0,2);
+ if(g<=5)return'🐄';if(g<=14)return'🌾';if(g==15)return'🫒';if(g<=24)return'🍞';if(g<=27)return'⛏️';if(g<=38)return'🧪';if(g<=40)return'🧴';
+ if(g<=43)return'👜';if(g<=49)return'📦';if(g<=63)return'👕';if(g<=67)return'👟';if(g<=71)return'💎';if(g<=83)return'🔩';if(g==84)return'⚙️';if(g==85)return'📱';
+ if(g<=89)return'🚗';if(g<=92)return'🔬';if(g==93)return'🛡️';if(g<=96)return'🧸';return'🎨'}
+
+function build(items){
+  ITEMS=items;BY={};for(const it of items)BY[it.c]=it;
+  for(const it of items){
+    it.p=[];for(const l of [2,4,6,8])if(it.c.length>l&&BY[it.c.slice(0,l)])it.p.push(BY[it.c.slice(0,l)]);
+    it.t=norm(it.p.map(x=>x.n+' '+(x.k||'')).join(' ')+' '+it.n+' '+(it.k||''));
+    it.nl=norm(it.n+' '+(it.k||''));
+  }
+}
+
+/* ===== Поиск ===== */
+function search(q){
+  q=q.trim();if(!q)return[];
+  if(/^[\d\s.]+$/.test(q)){const d=digits(q);return d.length>=2?ITEMS.filter(i=>i.c.startsWith(d)).slice(0,60):[]}
+  const raw=norm(q).split(/[^а-яa-z0-9]+/).filter(Boolean),ws=raw.map(stem);
+  const res=new Map();
+  // 1) бытовые названия → коды (официальный текст ЕТТ таких слов часто не содержит)
+  for(const w of raw)for(const k in SYN)if(![...SYN_NO].some(x=>w.startsWith(x))&&((w.startsWith(k)&&w.length<=k.length+(k.length>=6?3:2))||(stem(w).length>=5&&k.startsWith(stem(w))))){
+    for(const p of SYN[k])for(const it of ITEMS)if(it.c.startsWith(p)&&!res.has(it.c))res.set(it.c,[20-it.c.length/10+(it.c==p?2:0),it])}
+  // 2) поиск по тексту ЕТТ; целое слово весит больше, чем кусок слова
+  const rx=w=>new RegExp('(^|[^а-яa-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),wre=ws.map(rx),fre=raw.map(rx);
+  for(const it of ITEMS){let s=0;
+    for(let i=0;i<ws.length;i++){const w=ws[i];if(it.nl.includes(w))s+=(wre[i].test(it.nl)?5:2)+(raw[i]!==w&&fre[i].test(it.nl)?3:0);else if(it.t.includes(w))s+=1;else{s=-1;break}}
+    if(s>0){const prev=res.get(it.c);res.set(it.c,[(prev?prev[0]:0)+s+it.c.length/20,it])}}
+  return [...res.values()].sort((a,b)=>b[0]-a[0]).slice(0,60).map(x=>x[1]);
+}
+const SYN_NO=new Set(['медь','меди','медью','машинн','шинель','винт','винил']);
+const SYN=(()=>{const s={'кроссовк':['640411','640419'],'кед':['640419','640411'],'туфл':['6403','6402'],'ботин':['6403','6402'],'сапог':['6403','6402'],
+ 'шуруповерт':['846721'],'дрел':['846721'],'болгарк':['846729'],'перфоратор':['846721'],'ноутбук':['847130'],'планшет':['847130'],'компьютер':['8471'],
+ 'телевизор':['852872'],'монитор':['8528'],'холодильник':['8418'],'стиральн':['8450'],'пылесос':['8508'],'утюг':['851640'],'фен':['851631'],
+ 'микроволнов':['851650'],'чайник':['851671'],'наушник':['851830'],'колонк':['8518'],'зарядк':['850440'],'аккумулятор':['8507'],'батарейк':['8506'],
+ 'лампочк':['8539'],'светодиод':['8539','8541'],'шин':['4011'],'покрышк':['4011'],'запчаст':['8708'],'велосипед':['8712'],'самокат':['8711','9503'],
+ 'игрушк':['9503'],'диван':['9401'],'кресл':['9401'],'матрас':['9404'],'шкаф':['9403'],'лекарств':['3004'],'таблетк':['3004'],'духи':['3303'],
+ 'шампун':['330510'],'крем':['3304'],'косметик':['3304'],'сигарет':['240220'],'вейп':['854340'],'пив':['2203'],'водк':['220860'],'коньяк':['220820'],
+ 'сахар':['1701'],'мук':['1101'],'рис':['1006'],'мед':['0409'],'подсолнечн':['1512'],'футболк':['6109'],'джинс':['620342','620462'],'куртк':['6201','6202'],
+ 'носк':['6115'],'часы':['9101','9102'],'очк':['9004'],'телефон':['8517'],'смартфон':['851713'],'принтер':['8443'],'камер':['8525'],'дрон':['8806'],
+ 'кондиционер':['8415'],'генератор':['8502'],'сварочн':['8515'],'насос':['8413'],'цемент':['2523'],'кирпич':['6904'],'плитк':['6907'],'унитаз':['6910'],
+ 'кабел':['8544'],'солнечн':['854143'],'автомобил':['8703'],'машин':['8703'],'грузовик':['8704'],'вин':['2204'],'виноград':['0806'],'молок':['0401'],'хлеб':['1905'],'конфет':['1704','1806'],'шоколад':['1806'],'кофе':['0901','2101']};return s})();
+function hl(t,q){
+  let r=esc(t);
+  for(const w of norm(q).split(/[^а-яa-z0-9]+/).filter(w=>w.length>1).map(stem)){
+    // подсветка по исходному тексту: ищем без учёта регистра по основе (для ө/ү/ң берём буквенные классы)
+    const re=w.replace(/о/g,'[оө]').replace(/у/g,'[уү]').replace(/н/g,'[нң]').replace(/е/g,'[её]');
+    try{r=r.replace(new RegExp('('+re+'[а-яёөүң]*)','gi'),'<mark>$1</mark>')}catch(e){}
+  }return r;
+}
+function card(it,q,i){
+  const full=it.c.length==10;
+  return `<div class="card res" data-c="${it.c}" style="animation-delay:${Math.min(i,10)*25}ms"><div class="ico">${icon(it.c)}</div><div class="bd">
+  <span class="code ${full?'full':''}">${fmt(it.c)}</span>${it.dp!=null?`<span class="pill">${it.dp}%</span>`:''}
+  <div class="name">${hl(nm(it),q)}</div>${it.p.length?`<div class="path">${it.p.map(x=>fmt(x.c)).join(' › ')}</div>`:''}</div><div class="chev">›</div></div>`;
+}
+
+/* ===== Экраны ===== */
+const V=document.getElementById('v'),Q=document.getElementById('q'),X=document.getElementById('x');
+const banner=()=>INFO.demo?`<div class="banner"><span>⚠️</span><span>${L().demoBan}</span></div>`:'';
+const foot=()=>`<div class="foot">${L().disc}</div>`;
+
+function viewSearch(){
+  const q=Q.value;X.style.display=q?'block':'none';
+  if(!q.trim()){
+    const ex=LANG=='ky'?['8517','смартфон','шарап','жеңил автомобиль','футболка']:['8517','смартфон','вино','легковой автомобиль','футболка'];
+    const groups=new Set(ITEMS.filter(i=>i.c.length==2).map(i=>i.c)).size;
+    V.innerHTML=banner()+`<div class="hero"><div class="big">🛃</div><h2>${L().heroH}</h2><p>${L().heroP}</p>
+    <button class="btn p herob" data-tab="photo">📷 ${L().phH}</button>
+    <div class="chips"><span style="width:100%;font-size:12px;color:var(--mut)">${L().tryIt}</span>${ex.map(e=>`<button class="chip" data-ex="${e}">${e}</button>`).join('')}</div></div>
+    <div class="stat"><div><b>${ITEMS.length}</b><span>${L().items}</span></div><div><b>${groups||'—'}</b><span>${LANG=='ky'?'топ':'групп'}</span></div><div><b>RU · КЫ</b><span>${L().sub.split(' · ')[0]?'':''}${LANG=='ky'?'тил':'язык'}</span></div></div>`+foot();return}
+  const r=search(q);
+  V.innerHTML=banner()+(r.length?r.map((i,k)=>card(i,q,k)).join(''):`<div class="hint">🔎<br>${L().none}</div>`);
+}
+function viewTree(){
+  const p=treeCode;
+  let kids=ITEMS.filter(i=>i.c.length>p.length&&i.c.startsWith(p));
+  if(kids.length){const m=Math.min(...kids.map(i=>i.c.length));kids=kids.filter(i=>i.c.length===m)}
+  const cr=[`<a data-go="">${L().sections}</a>`];
+  for(const l of [2,4,6,8])if(p.length>=l&&BY[p.slice(0,l)])cr.push(`<i>›</i><a data-go="${p.slice(0,l)}">${fmt(p.slice(0,l))}</a>`);
+  V.innerHTML=banner()+`<div class="crumb">${cr.join('')}</div>`+
+   (p&&BY[p]?`<div class="card"><span class="code">${fmt(p)}</span><div class="name">${esc(nm(BY[p]))}</div><div class="btns" style="margin-top:10px"><button class="btn" data-open="${p}">${L().code} →</button></div></div>`:'')+
+   (kids.length?kids.map((k,i)=>`<div class="card res" data-go="${k.c}" style="animation-delay:${Math.min(i,10)*25}ms"><div class="ico">${icon(k.c)}</div><div class="bd"><span class="code ${k.c.length==10?'full':''}">${fmt(k.c)}</span><div class="name">${esc(nm(k))}</div></div><div class="chev">›</div></div>`).join(''):`<div class="hint">${L().noSub}</div>`);
+}
+function viewCode(c){
+  const it=BY[c];if(!it)return;openCode=c;
+  const has=ITEMS.some(i=>i.c.length>it.c.length&&i.c.startsWith(it.c));
+  const rows=[[L().level,it.c.length==10?L().l10:L().lN(it.c.length)],[L().duty,it.d||'—'],[L().vat,it.v||'—'],[L().excise,it.a||'—'],[L().unit,it.u||'—'],[L().note,it.m||'—']];
+  V.innerHTML=`<div class="det"><div class="bigc">${fmt(it.c)}</div><div class="nm">${esc(nm(it))}</div>${nm2(it)?`<div class="nm2">${esc(nm2(it))}</div>`:''}
+   ${it.p.length?`<div class="tr">${it.p.map(x=>`<a data-open="${x.c}">${fmt(x.c)} · ${esc(nm(x))}</a>`).join('')}</div>`:''}</div>
+   <div class="card">${rows.map(r=>`<div class="row"><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join('')}</div>
+   <div class="btns"><button class="btn p" id="cp">📋 ${L().copy}</button>${has?`<button class="btn" data-sub="${it.c}">${L().subs} ›</button>`:''}<button class="btn" data-calc="${it.c}">🧮 ${L().calcBtn}</button><button class="btn" id="bk">← ${L().back}</button></div>`+foot();
+  document.getElementById('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(it.c);toast(L().copied)};
+  document.getElementById('bk').onclick=()=>{openCode='';render()};
+  scrollTo(0,0);
+}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1300)}
+
+function viewCalc(){
+  const it=BY[calcCode];
+  V.innerHTML=banner()+`<div class="card"><b style="font-size:18px">🧮 ${L().calcH}</b><div class="path">${L().calcP}</div>
+  <label>${L().cCode}</label><input class="f" id="cc" inputmode="numeric" value="${calcCode}" placeholder="0000000000"><div id="ci" class="path">${it?esc(nm(it)):''}</div>
+  <label>${L().cVal}</label><input class="f" id="cv" inputmode="decimal" placeholder="0"><div class="path">${L().cur}</div>
+  <label>${L().cDuty}</label><input class="f" id="cd" inputmode="decimal" placeholder="${it&&it.dp!=null?it.dp:''}">
+  <label>${L().cVat}</label><input class="f" id="cn" inputmode="decimal" value="${it&&it.vp!=null?it.vp:12}">
+  <div class="btns" style="margin-top:14px"><button class="btn p" id="go">${L().cGo}</button></div></div><div id="co"></div>`;
+  const cc=document.getElementById('cc');
+  cc.oninput=()=>{calcCode=digits(cc.value);const x=BY[calcCode];document.getElementById('ci').textContent=x?nm(x):'';if(x){document.getElementById('cd').placeholder=x.dp!=null?x.dp:'';if(x.vp!=null)document.getElementById('cn').value=x.vp}};
+  document.getElementById('go').onclick=()=>{
+    const num=id=>+document.getElementById(id).value.replace(',','.');
+    const v=num('cv')||0,x=BY[calcCode],dv=document.getElementById('cd').value.trim();
+    const d=dv!==''?num('cd'):(x&&x.dp!=null?x.dp:null),n=num('cn')||0;
+    const co=document.getElementById('co');
+    if(d==null){co.innerHTML=`<div class="card">${L().unk}</div>`;return}
+    const duty=v*d/100,vat=(v+duty)*n/100,f=z=>z.toLocaleString(LANG=='ky'?'ru-RU':'ru-RU',{maximumFractionDigits:2});
+    co.innerHTML=`<div class="sum"><div class="row"><span>${L().dutyL} ${d}%</span><b>${f(duty)}</b></div><div class="row"><span>${L().vatL} ${n}%</span><b>${f(vat)}</b></div><div class="row tot"><span>${L().tot}</span><b>${f(duty+vat)}</b></div></div><div class="foot">${L().calcNote}</div>`;
+  };
+}
+function viewData(){
+  const key=AI.key(),pv=AI.prov(),gk=localStorage.getItem('gm_key');
+  V.innerHTML=`<div class="card"><b style="font-size:18px">🤖 ${L().aiH}</b>
+  <label>${L().prov}</label><select class="f" id="ap"><option value="gemini" ${pv=='gemini'?'selected':''}>${L().provG}</option><option value="or" ${pv=='or'?'selected':''}>${L().provO}</option></select>
+  ${pv=='gemini'?`<div class="path" style="margin-top:10px">${gk?`✅ ${L().gmOn} · ${esc(localStorage.getItem('gm_model')||'')} · ••••${esc(gk.slice(-4))}`:'—'}</div>
+   <div class="btns" style="margin-top:12px"><button class="btn p" id="wa">✨ ${L().wzAgain}</button>${gk?`<button class="btn" id="ad">${L().aiDel}</button>`:''}</div>`
+  :`<div class="path">${L().aiP}</div>
+  <label>${L().aiKey}</label><input class="f" id="ak" type="password" autocomplete="off" placeholder="sk-or-…" value="${key?'••••••••'+esc(key.slice(-4)):''}">
+  <label>${L().aiModel}</label><select class="f" id="am">${MODELS.map(m=>`<option value="${m[0]}" ${AI.model()==m[0]?'selected':''}>${m[1]}</option>`).join('')}</select>
+  <div class="btns" style="margin-top:12px"><button class="btn p" id="as">${L().aiSave}</button>${key?`<button class="btn" id="ad">${L().aiDel}</button>`:''}</div>`}</div>`+
+  banner()+`<div class="card"><b style="font-size:18px">📥 ${L().dataH}</b><div class="path">${L().dataP}</div>
+  <p><input type="file" id="fl" accept=".csv,.txt,.json"></p><div id="fm" class="path"></div></div>
+  <div class="card"><b>${L().now}</b><div class="path">${INFO.demo?L().demoSet:ITEMS.length+' '+L().items+(INFO.src=='ett'?' · ЕТТ ЕАЭС, '+INFO.date+' (tws.by)':(INFO.date?', '+L().loaded+' '+INFO.date:''))}</div>${INFO.src!='user'?'':`<div class="btns" style="margin-top:10px"><button class="btn" id="rs">${L().reset}</button></div>`}</div>`+foot();
+  document.getElementById('fl').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;const fm=document.getElementById('fm');
+    try{const items=parseFile(await f.text(),f.name);if(items.length<10)throw new Error(items.length);
+      INFO={demo:false,src:'user',date:new Date().toLocaleDateString('ru-RU')};await DB.set('items',items);await DB.set('info',INFO);build(items);head();
+      fm.textContent=L().ok+items.length}catch(err){fm.textContent=L().err+err.message}
+  };
+  document.getElementById('ap').onchange=e=>{localStorage.setItem('ai_prov',e.target.value);render()};
+  const as=document.getElementById('as');if(as)as.onclick=()=>{const v=document.getElementById('ak').value.trim();if(v&&!v.startsWith('••'))localStorage.setItem('or_key',v);
+    localStorage.setItem('or_model',document.getElementById('am').value);toast(L().aiSaved);render()};
+  const wa=document.getElementById('wa');if(wa)wa.onclick=()=>{localStorage.removeItem('gm_key');localStorage.removeItem('gm_model');WZ={key:'',state:'',msg:''};tab='photo';render()};
+  const ad=document.getElementById('ad');if(ad)ad.onclick=()=>{localStorage.removeItem(pv=='gemini'?'gm_key':'or_key');if(pv=='gemini')localStorage.removeItem('gm_model');render()};
+  const rs=document.getElementById('rs');if(rs)rs.onclick=async()=>{await DB.set('items',null);await loadBundled();head();render()};
+}
+
+/* ===== Фото → код: Gemini напрямую (ключ пользователя) или OpenRouter ===== */
+const MODELS=[['google/gemini-3.8-flash','Gemini 3.8 Flash — быстро, дёшево'],['anthropic/claude-sonnet-5.5','Claude Sonnet 5.5 — точнее'],['google/gemini-4-carbon','Gemini 4 Carbon — максимум']];
+const AI={prov:()=>localStorage.getItem('ai_prov')||'gemini',
+  key:()=>localStorage.getItem(AI.prov()=='gemini'?'gm_key':'or_key')||'',model:()=>localStorage.getItem('or_model')||MODELS[0][0]};
+const GM='https://generativelanguage.googleapis.com/v1beta/';
+async function gmModels(key){
+  const r=await fetch(GM+'models?pageSize=200',{headers:{'x-goog-api-key':key}});const j=await r.json();
+  if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
+  const flash=ok.filter(n=>/flash/.test(n)&&!/image|tts|live|audio|embed|thinking|exp|preview|lite/.test(n));
+  const pick=(flash.length?flash:ok.filter(n=>/gemini/.test(n)&&!/image|tts|live|audio|embed/.test(n)))
+    .sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}))[0];
+  if(!pick)throw new Error('нет доступной модели Gemini');return pick;
+}
+async function gmCall(text,img){
+  const key=localStorage.getItem('gm_key');
+  let model=localStorage.getItem('gm_model')||await gmModels(key);localStorage.setItem('gm_model',model);
+  const body=JSON.stringify({contents:[{parts:[{text},{inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}}]}],
+    generationConfig:{temperature:0.1,responseMimeType:'application/json'}});
+  const go=m=>fetch(GM+'models/'+m+':generateContent',{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body});
+  let r=await go(model);
+  if(r.status==404){model=await gmModels(key);localStorage.setItem('gm_model',model);r=await go(model)} // модель сменили — берём свежую
+  const j=await r.json();
+  if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  return ((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+}
+async function orCall(text,img){
+  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',
+    headers:{'Authorization':'Bearer '+localStorage.getItem('or_key'),'Content-Type':'application/json','X-Title':'TNVED EAEU'},
+    body:JSON.stringify({model:AI.model(),temperature:0.1,messages:[{role:'user',content:[{type:'text',text},{type:'image_url',image_url:{url:img}}]}]})});
+  const j=await r.json();
+  if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  const c=j.choices[0].message.content;return Array.isArray(c)?c.map(x=>x.text||'').join(''):String(c);
+}
+
+/* ----- Мастер подключения Gemini ----- */
+let WZ={key:'',state:'',msg:''};
+const KEYRE=/AIza[0-9A-Za-z_\-]{30,}/;
+async function wzVerify(){
+  const k=(WZ.key||'').trim();if(!k)return;
+  WZ.state='chk';WZ.msg='';render();
+  try{const m=await gmModels(k);localStorage.setItem('gm_key',k);localStorage.setItem('gm_model',m);localStorage.setItem('ai_prov','gemini');
+    WZ={key:'',state:'ok',msg:''};toast('✅ '+L().gmOn)}
+  catch(e){WZ.state='bad';WZ.msg=e.message}
+  render();
+}
+async function wzClip(auto){
+  try{const s=await navigator.clipboard.readText();const m=s&&s.match(KEYRE);
+    if(m){WZ.key=m[0];render();wzVerify()}else if(!auto)toast('—')}catch(e){if(!auto)toast('⌨️ '+L().wzPh)}
+}
+// вернулся из AI Studio со скопированным ключом — подхватываем сам
+const wzBack=()=>{if(document.visibilityState=='visible'&&tab=='photo'&&!AI.key()&&WZ.opened)wzClip(true)};
+document.addEventListener('visibilitychange',wzBack);addEventListener('focus',wzBack);
+function viewWizard(){
+  const st=WZ.state;
+  return `<div class="det" style="padding:20px"><div style="font-size:34px">✨</div><div class="nm" style="font-size:20px;font-weight:700">${L().wzH}</div><div class="nm2" style="opacity:.85">${L().wzP}</div></div>
+  <div class="card"><div class="row" style="border:0;justify-content:flex-start;gap:12px"><b style="color:var(--gold);font-size:22px">1</b><div style="flex:1">${L().wz1}
+   <div class="btns" style="margin-top:10px"><button class="btn p" id="wo">🔑 ${L().wz1b}</button></div></div></div></div>
+  <div class="card"><div class="row" style="border:0;justify-content:flex-start;gap:12px"><b style="color:var(--gold);font-size:22px">2</b><div style="flex:1">${L().wz2}
+   <input class="f" id="wk" style="margin-top:10px" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${L().wzPh}" value="${esc(WZ.key)}">
+   <div class="btns"><button class="btn" id="wc">📋 ${L().wz2b}</button><button class="btn p" id="wv" ${st=='chk'?'disabled':''}>✔ ${L().wz3}</button></div>
+   ${st=='chk'?`<div class="path" style="text-align:center;margin-top:10px"><div class="spin"></div>${L().wzChk}</div>`:''}
+   ${st=='bad'?`<div class="path" style="color:var(--red);margin-top:8px">⚠️ ${L().wzBad}${esc(WZ.msg)}</div>`:''}</div></div></div>
+  <div class="btns"><button class="btn" data-tab="search">🔍 ${L().wzSkip}</button></div>`;
+}
+function bindWizard(){
+  const o=document.getElementById('wo');if(!o)return;
+  o.onclick=()=>{WZ.opened=true;window.open('https://aistudio.google.com/apikey','_blank','noopener')};
+  const k=document.getElementById('wk');k.oninput=()=>{WZ.key=k.value;const m=k.value.match(KEYRE);if(m&&m[0]!==k.value.trim()){WZ.key=m[0]}};
+  document.getElementById('wc').onclick=()=>wzClip(false);
+  document.getElementById('wv').onclick=wzVerify;
+}
+let PH={img:null,res:null,busy:false,err:'',note:''};
+
+function shrink(file){return new Promise((ok,er)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{
+  const M=1280,s=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);ok(cv.toDataURL('image/jpeg',.85))};im.onerror=er;im.src=fr.result};fr.onerror=er;fr.readAsDataURL(file)})}
+
+function prompt(note){
+  const ky=LANG=='ky';
+  return `Ты — эксперт-классификатор таможни Кыргызской Республики. Определи товар на фото и подбери 10-значный код по Единой Товарной номенклатуре ВЭД ЕАЭС (ТН ВЭД ЕАЭС, утверждена Решением Совета ЕЭК № 80 от 14.09.2021, с изменениями) и Единому таможенному тарифу ЕАЭС.
+Применяй Основные правила интерпретации (ОПИ 1–6), примечания к разделам и группам. Если по фото нельзя однозначно выбрать подсубпозицию, выбери наиболее вероятную и задай уточняющие вопросы.
+${note?'Уточнение от инспектора: '+note+'\n':''}Пиши тексты на ${ky?'кыргызском':'русском'} языке.
+Ответь ТОЛЬКО JSON без пояснений вокруг:
+{"item":"что за товар, кратко","code":"10 цифр без пробелов","name":"наименование позиции по ТН ВЭД","confidence":0-100,
+"reasoning":["шаг: группа ... по ОПИ 1, потому что ...","..."],"questions":["что уточнить"],
+"alternatives":[{"code":"10 цифр","name":"наименование","when":"в каком случае"}]}`;
+}
+async function askAI(){
+  PH.busy=true;PH.err='';PH.res=null;render();
+  try{
+    const txt=await (AI.prov()=='gemini'?gmCall:orCall)(prompt(PH.note),PH.img);
+    const m=txt.match(/\{[\s\S]*\}/);
+    if(!m)throw new Error('ответ не в формате JSON');
+    PH.res=JSON.parse(m[0]);
+  }catch(e){PH.err=e.message}
+  PH.busy=false;if(tab=='photo'){render();const d=document.querySelector('.det')||document.getElementById('ask2');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})}
+}
+function codeLine(c,name,extra){
+  c=digits(c);const inb=BY[c];
+  return `<div class="card res alt" data-ai="${c}"><div class="bd"><span class="code ${c.length==10?'full':''}">${fmt(c)}</span><span class="ai">ИИ</span>
+  ${inb?`<span class="pill">${L().phInBase}</span>`:''}<div class="name">${esc(inb?nm(inb):name)}</div>${extra?`<div class="path">${esc(extra)}</div>`:''}</div>${inb?'<div class="chev">›</div>':''}</div>`;
+}
+function viewPhoto(){
+  const noKey=!AI.key();
+  if(noKey&&AI.prov()=='gemini'){V.innerHTML=viewWizard();bindWizard();return}
+  let h=`<div class="card"><b style="font-size:18px">📷 ${L().phH}</b><div class="path">${L().phP}</div>${WZ.state=='ok'?`<div class="pill" style="margin:8px 0 0">✅ ${L().wzOk}</div>`:''}</div>`;
+  if(noKey)h+=`<div class="banner"><span>🔑</span><span>${L().phNoKey}<br><button class="btn" style="margin-top:8px" data-tab="data">${L().phGoKey}</button></span></div>`;
+  if(!PH.img){
+    h+=`<label class="shot"><input type="file" accept="image/*" capture="environment" id="cam" hidden><div class="big">📸</div><b>${L().phTake}</b></label>
+    <label class="shot" style="padding:14px;margin-top:10px"><input type="file" accept="image/*" id="gal" hidden><span>🖼️ ${L().phPick}</span></label>`;
+  }else{
+    h+=`<div class="card"><img class="prev" src="${PH.img}" alt=""><label>${L().phMore}</label><textarea class="f" id="nt">${esc(PH.note)}</textarea>
+    <div class="btns" style="margin-top:12px"><button class="btn p" id="ask" ${noKey||PH.busy?'disabled':''}>🔎 ${L().phGo}</button><button class="btn" id="rst">↺ ${L().phRe}</button></div></div>`;
+  }
+  if(PH.busy)h+=`<div class="card" style="text-align:center"><div class="spin"></div>${L().phWait}</div>`;
+  if(PH.err)h+=`<div class="card" style="border-color:#f1b3ae">⚠️ ${L().phErr}${esc(PH.err)}<div class="btns" style="margin-top:10px"><button class="btn" id="ask2">${L().phAgain}</button></div></div>`;
+  const R=PH.res;
+  if(R){
+    const c=digits(R.code||''),inb=BY[c],conf=Math.max(0,Math.min(100,+R.confidence||0));
+    h+=`<div class="det"><div class="nm2" style="opacity:.8">${L().phItem}: ${esc(R.item||'')}</div><div class="bigc" style="margin-top:6px">${fmt(c)} <span class="ai">ИИ</span></div>
+     <div class="nm">${esc(inb?nm(inb):(R.name||''))}</div><div class="nm2">${inb?L().phInBase:L().phNotBase}</div>
+     <div class="conf"><i style="width:${conf}%"></i></div><div class="nm2">${L().phConf}: ${conf}%</div></div>
+     <div class="btns" style="margin-bottom:12px">${inb?`<button class="btn" data-open="${c}">${L().code} →</button>`:''}<button class="btn" id="cpa">📋 ${L().copy}</button><button class="btn" data-calc="${c}">🧮 ${L().calcBtn}</button></div>`;
+    if(R.reasoning&&R.reasoning.length)h+=`<div class="card"><b>${L().phWhy}</b><ol class="path" style="padding-left:18px;font-size:14px;color:var(--ink)">${R.reasoning.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`;
+    if(R.questions&&R.questions.length)h+=`<div class="banner" style="display:block"><b>❓ ${L().phAsk}</b><ul class="q" style="padding-left:18px;margin:6px 0 0">${R.questions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    if(R.alternatives&&R.alternatives.length)h+=`<div style="margin:14px 0 6px;font-weight:700;color:var(--navy)">${L().phAlt}</div>`+R.alternatives.map(a=>codeLine(a.code||'',a.name||'',a.when||'')).join('');
+    h+=`<div class="foot">⚠️ ${L().phCheck}</div>`;
+  }
+  V.innerHTML=h;
+  const pick=async e=>{const f=e.target.files[0];if(!f)return;PH.img=await shrink(f);PH.res=null;PH.err='';render();if(AI.key())askAI()};
+  ['cam','gal'].forEach(id=>{const el=document.getElementById(id);if(el)el.onchange=pick});
+  const nt=document.getElementById('nt');if(nt)nt.oninput=()=>PH.note=nt.value;
+  ['ask','ask2'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=askAI});
+  const rst=document.getElementById('rst');if(rst)rst.onclick=()=>{PH={img:null,res:null,busy:false,err:'',note:''};render()};
+  const cpa=document.getElementById('cpa');if(cpa)cpa.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(digits(R.code));toast(L().copied)};
+}
+
+/* ===== Парсер ===== */
+function splitCSV(line,sep){const o=[];let c='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(q){if(ch=='"'){if(line[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==sep){o.push(c);c=''}else c+=ch}o.push(c);return o}
+function pct(s){const m=String(s).replace(',','.').match(/^\s*(\d+(\.\d+)?)\s*%?\s*$/);return m?+m[1]:null}
+function parseFile(text,name){
+  text=text.replace(/^﻿/,'');
+  if(/\.json$/i.test(name)||/^\s*[\[{]/.test(text)){
+    let j=JSON.parse(text);if(!Array.isArray(j))j=j.items||j.data||Object.values(j);
+    return j.map(o=>mapRow(Array.isArray(o)?{code:o[0],name:o[1],duty:o[2]}:lk(o))).filter(Boolean);
+  }
+  const lines=text.split(/\r?\n/).filter(l=>l.trim());
+  const cnt=ch=>(lines[0].match(new RegExp(ch=='\t'?'\t':'\\'+ch,'g'))||[]).length;
+  const sep=cnt(';')>=cnt(',')&&cnt(';')>=cnt('\t')?';':(cnt('\t')>cnt(',')?'\t':',');
+  const head=splitCSV(lines[0],sep).map(h=>norm(h.trim()));
+  const hh=head.some(h=>/код|code|наимен|name/.test(h));
+  const out=[];
+  for(let i=hh?1:0;i<lines.length;i++){
+    const cells=splitCSV(lines[i],sep),o={};
+    if(hh)head.forEach((h,k)=>o[h]=cells[k]);else{o.code=cells[0];o.name=cells[1];o.duty=cells[2]}
+    const r=mapRow(o);if(r)out.push(r);
+  }return out;
+}
+const lk=o=>{const r={};for(const k in o)r[norm(k)]=o[k];return r};
+function pick(o,re,not){for(const k in o)if(re.test(k)&&!(not&&not.test(k))&&o[k]!=null&&String(o[k]).trim()!=='')return String(o[k]).trim();return''}
+function mapRow(o){
+  const KY=/кыр|kg|ky|аталыш/;
+  const c=digits(pick(o,/код|code|тнвэд/));
+  const n=pick(o,/наимен|name|описан|товар/,KY),k=pick(o,/кыр|kg|ky|аталыш/);
+  if(!c||c.length<2||c.length>10||(!n&&!k))return null;
+  const it={c,n:(n||k).replace(/^[-–—\s]+/,'')};if(k&&n)it.k=k.replace(/^[-–—\s]+/,'');
+  const d=pick(o,/пошл|duty|ставк|алым/),v=pick(o,/ндс|vat|кнс/),a=pick(o,/акциз/),u=pick(o,/ед.*изм|unit|бирдик/),m=pick(o,/примеч|note|эскерт/);
+  if(d){it.d=d;const p=pct(d);if(p!=null)it.dp=p}
+  if(v){it.v=v;const p=pct(v);if(p!=null)it.vp=p}
+  if(a)it.a=a;if(u)it.u=u;if(m)it.m=m;return it;
+}
+
+/* ===== Каркас ===== */
+const ICONS={photo:'📷',search:'🔍',tree:'🗂️',calc:'🧮',data:'⚙️'};
+function head(){
+  document.documentElement.lang=LANG=='ky'?'ky':'ru';
+  document.getElementById('t1').textContent=L().app+(INFO.demo?'  · '+L().demo:'');
+  document.getElementById('t2').textContent=L().sub;
+  Q.placeholder=L().ph;
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l==LANG));
+  document.getElementById('nav').innerHTML=['photo','search','tree','calc','data'].map(k=>`<button data-t="${k}" class="${tab==k?'on':''}"><span>${ICONS[k]}</span>${L().nav[k]}</button>`).join('');
+  document.title=L().app;
+}
+function render(){
+  head();
+  if(openCode&&tab=='search'&&!Q.value.trim()){}
+  if(openCode&&BY[openCode])return viewCode(openCode);
+  ({photo:viewPhoto,search:viewSearch,tree:viewTree,calc:viewCalc,data:viewData})[tab]();
+}
+document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;openCode='';render();scrollTo(0,0)};
+document.querySelector('.lang').onclick=e=>{const b=e.target.closest('button');if(!b)return;LANG=b.dataset.l;localStorage.setItem('lang',LANG);render()};
+Q.oninput=()=>{tab='search';openCode='';render()};
+X.onclick=()=>{Q.value='';tab='search';openCode='';render();Q.focus()};
+V.onclick=e=>{
+  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;openCode='';return render()}
+  const ai=e.target.closest('[data-ai]');if(ai){if(BY[ai.dataset.ai])viewCode(ai.dataset.ai);return}
+  const ex=e.target.closest('[data-ex]');if(ex){Q.value=ex.dataset.ex;tab='search';return render()}
+  const g=e.target.closest('[data-go]');if(g){treeCode=g.dataset.go;openCode='';return render()}
+  const o=e.target.closest('[data-open]');if(o)return viewCode(o.dataset.open);
+  const s=e.target.closest('[data-sub]');if(s){tab='tree';treeCode=s.dataset.sub;openCode='';return render()}
+  const c=e.target.closest('[data-calc]');if(c){tab='calc';calcCode=c.dataset.calc;openCode='';return render()}
+  const r=e.target.closest('.res');if(r)viewCode(r.dataset.c);
+};
+
+async function loadBundled(){
+  try{const r=await fetch('tnved.json');if(!r.ok)throw 0;const j=await r.json();
+    build(j.items.map(([c,n,d])=>{const it={c,n};if(d){it.d=d;const p=pct(d);if(p!=null)it.dp=p}return it}));
+    INFO={demo:false,date:j.date,src:'ett'};
+  }catch(e){INFO={demo:true,date:''};build(DEMO.map(x=>({...x})))}
+}
+(async()=>{
+  if(!localStorage.getItem('seen')){localStorage.setItem('seen','1');tab='photo'} // первый запуск — сразу мастер подключения
+  const saved=await DB.get('items');
+  if(saved&&saved.length){INFO=(await DB.get('info'))||{demo:false};build(saved);render()}
+  else{V.innerHTML='<div class="hint"><div class="spin"></div>ЕТТ…</div>';await loadBundled();render()}
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
