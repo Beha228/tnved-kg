@@ -124,6 +124,7 @@ ru:{app:'ТН ВЭД ЕАЭС',sub:'Классификатор товаров ·
  wz1:'Войдите в Google и нажмите «Create API key»',wz1b:'Открыть Google AI Studio',wz2:'Скопируйте ключ (начинается на AIza…) и вернитесь сюда — приложение вставит его само',
  wz2b:'Вставить из буфера',wzPh:'AIza…',wz3:'Проверить и подключить',wzChk:'Проверяю ключ…',wzOk:'Gemini подключён! Можно фотографировать.',wzBad:'Ключ не подошёл: ',
  wzSkip:'Позже — пока искать текстом',prov:'Сервис ИИ',provG:'Google Gemini (ключ пользователя, бесплатно)',provO:'OpenRouter (платный ключ)',wzAgain:'Подключить Gemini заново',gmOn:'Gemini подключён',
+ gmBusy:'Бесплатный лимит Gemini на сегодня исчерпан. Попробуйте позже или найдите код через «Поиск»',gmNone:'Ни одна модель Gemini не доступна на бесплатном тарифе этого ключа.',
  demo:'ДЕМО',items:'позиций',
  demoBan:'Сейчас загружен демо-набор (17 позиций, без ставок). Во вкладке «Данные» загрузите полный классификатор ЕТТ ЕАЭС.',
  heroH:'Найдите код ТН ВЭД',heroP:'Введите название товара на русском или кыргызском либо первые цифры кода. Работает без интернета.',
@@ -152,6 +153,7 @@ ky:{app:'ЕАЭБ ТЭИ ТН',sub:'Товарлардын классифика�
  wz1:'Google’га кирип, «Create API key» баскычын басыңыз',wz1b:'Google AI Studio’ну ачуу',wz2:'Ачкычты көчүрүп (AIza… менен башталат), бул жакка кайтыңыз — колдонмо өзү коёт',
  wz2b:'Буферден коюу',wzPh:'AIza…',wz3:'Текшерип туташтыруу',wzChk:'Ачкыч текшерилүүдө…',wzOk:'Gemini туташты! Сүрөткө тартсаңыз болот.',wzBad:'Ачкыч туура эмес: ',
  wzSkip:'Кийин — азырынча текст менен издөө',prov:'ЖИ кызматы',provG:'Google Gemini (колдонуучунун ачкычы, акысыз)',provO:'OpenRouter (акылуу ачкыч)',wzAgain:'Gemini’ни кайра туташтыруу',gmOn:'Gemini туташкан',
+ gmBusy:'Gemini’нин бүгүнкү акысыз лимити бүттү. Кийинчерээк аракет кылыңыз же кодду «Издөө» аркылуу табыңыз',gmNone:'Бул ачкычтын акысыз тарифинде бир дагы Gemini модели жеткиликсиз.',
  demo:'ДЕМО',items:'позиция',
  demoBan:'Азыр демо-топтом жүктөлгөн (17 позиция, ставкасыз). «Маалымат» бөлүмүндө ЕАЭБ БББнын толук классификаторун жүктөңүз.',
  heroH:'ТЭИ ТН кодун табыңыз',heroP:'Товардын атын орусча же кыргызча же кодунун алгачкы цифраларын жазыңыз. Интернетсиз иштейт.',
@@ -348,26 +350,43 @@ const MODELS=[['google/gemini-3.8-flash','Gemini 3.8 Flash — быстро, д�
 const AI={prov:()=>localStorage.getItem('ai_prov')||'gemini',
   key:()=>localStorage.getItem(AI.prov()=='gemini'?'gm_key':'or_key')||'',model:()=>localStorage.getItem('or_model')||MODELS[0][0]};
 const GM='https://generativelanguage.googleapis.com/v1beta/';
+// Список моделей по порядку предпочтения: сначала обычные «gemini-N.N-flash» (у них есть бесплатный лимит),
+// потом lite, потом прочие flash. Модели с бесплатным лимитом 0 запоминаем и пропускаем.
+const gmBad=()=>JSON.parse(localStorage.getItem('gm_bad')||'[]');
 async function gmModels(key){
   const r=await fetch(GM+'models?pageSize=200',{headers:{'x-goog-api-key':key}});const j=await r.json();
   if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
-  const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
-  const flash=ok.filter(n=>/flash/.test(n)&&!/image|tts|live|audio|embed|thinking|exp|preview|lite/.test(n));
-  const pick=(flash.length?flash:ok.filter(n=>/gemini/.test(n)&&!/image|tts|live|audio|embed/.test(n)))
-    .sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}))[0];
-  if(!pick)throw new Error('нет доступной модели Gemini');return pick;
+  const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''))
+    .filter(n=>/^gemini/.test(n)&&!/image|tts|live|audio|embed|thinking|exp|robotics|computer/.test(n));
+  const ver=n=>{const m=n.match(/^gemini-(\d+(?:\.\d+)?)/);return m?+m[1]:0};
+  const rank=n=>/^gemini-\d+(\.\d+)?-flash$/.test(n)?0:/^gemini-\d+(\.\d+)?-flash-lite$/.test(n)?1:/flash/.test(n)&&!/preview/.test(n)?2:/flash/.test(n)?3:4;
+  const list=ok.sort((a,b)=>rank(a)-rank(b)||ver(b)-ver(a)||a.localeCompare(b));
+  if(!list.length)throw new Error('нет доступной модели Gemini');return list;
 }
 async function gmCall(text,img){
   const key=localStorage.getItem('gm_key');
-  let model=localStorage.getItem('gm_model')||await gmModels(key);localStorage.setItem('gm_model',model);
   const body=JSON.stringify({contents:[{parts:[{text},{inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}}]}],
     generationConfig:{temperature:0.1,responseMimeType:'application/json'}});
   const go=m=>fetch(GM+'models/'+m+':generateContent',{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body});
-  let r=await go(model);
-  if(r.status==404){model=await gmModels(key);localStorage.setItem('gm_model',model);r=await go(model)} // модель сменили — берём свежую
-  const j=await r.json();
-  if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
-  return ((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+  let list=null,saved=localStorage.getItem('gm_model'),last='';
+  const queue=saved?[saved]:[];
+  for(let tries=0;tries<8;tries++){
+    let model=queue.shift();
+    if(!model){if(!list){list=(await gmModels(key)).filter(m=>!gmBad().includes(m)&&m!==saved);queue.push(...list)}model=queue.shift()}
+    if(!model)break;
+    const r=await go(model);const j=await r.json().catch(()=>({}));
+    if(r.ok){localStorage.setItem('gm_model',model);return ((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('')}
+    const msg=(j.error&&j.error.message)||('HTTP '+r.status);last=msg;
+    if(r.status==404||(r.status==429&&/limit:\s*0\b/.test(msg))||r.status==403&&/not.*(enabled|available)/i.test(msg)){
+      // модели нет или на бесплатном тарифе она недоступна — пробуем следующую
+      if(r.status==429){const b=gmBad();b.push(model);localStorage.setItem('gm_bad',JSON.stringify([...new Set(b)]))}
+      if(model===saved)localStorage.removeItem('gm_model');continue;
+    }
+    if(r.status==429){const w=msg.match(/retry in (\d+h)?(\d+m)?(\d+)/i);
+      throw new Error(L().gmBusy+(w?' (~'+(w[1]?w[1].replace('h',' ч '):'')+(w[2]?w[2].replace('m',' мин'):(w[1]?'':w[3]+' с'))+')':''))}
+    throw new Error(msg);
+  }
+  throw new Error(L().gmNone+' '+last.slice(0,160));
 }
 async function orCall(text,img){
   const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',
@@ -384,7 +403,7 @@ const KEYRE=/AIza[0-9A-Za-z_\-]{30,}/;
 async function wzVerify(){
   const k=(WZ.key||'').trim();if(!k)return;
   WZ.state='chk';WZ.msg='';render();
-  try{const m=await gmModels(k);localStorage.setItem('gm_key',k);localStorage.setItem('gm_model',m);localStorage.setItem('ai_prov','gemini');
+  try{await gmModels(k);localStorage.setItem('gm_key',k);localStorage.removeItem('gm_model');localStorage.removeItem('gm_bad');localStorage.setItem('ai_prov','gemini');
     WZ={key:'',state:'ok',msg:''};toast('✅ '+L().gmOn)}
   catch(e){WZ.state='bad';WZ.msg=e.message}
   render();
