@@ -124,6 +124,7 @@ ru:{app:'ТН ВЭД ЕАЭС',sub:'Классификатор товаров ·
  wz1:'Войдите в Google и нажмите «Create API key»',wz1b:'Открыть Google AI Studio',wz2:'Скопируйте ключ (начинается на AIza…) и вернитесь сюда — приложение вставит его само',
  wz2b:'Вставить из буфера',wzPh:'AIza…',wz3:'Проверить и подключить',wzChk:'Проверяю ключ…',wzOk:'Gemini подключён! Можно фотографировать.',wzBad:'Ключ не подошёл: ',
  wzSkip:'Позже — пока искать текстом',prov:'Сервис ИИ',provG:'Google Gemini (ключ пользователя, бесплатно)',provO:'OpenRouter (платный ключ)',wzAgain:'Подключить Gemini заново',gmOn:'Gemini подключён',
+ phCancel:'Отмена',phStop:'Отменено.',phSlow:'Модель отвечала дольше минуты — пробую другую.',
  gmBusy:'Бесплатный лимит Gemini на сегодня исчерпан. Попробуйте позже или найдите код через «Поиск»',gmNone:'Ни одна модель Gemini не доступна на бесплатном тарифе этого ключа.',
  demo:'ДЕМО',items:'позиций',
  demoBan:'Сейчас загружен демо-набор (17 позиций, без ставок). Во вкладке «Данные» загрузите полный классификатор ЕТТ ЕАЭС.',
@@ -153,6 +154,7 @@ ky:{app:'ЕАЭБ ТЭИ ТН',sub:'Товарлардын классифика�
  wz1:'Google’га кирип, «Create API key» баскычын басыңыз',wz1b:'Google AI Studio’ну ачуу',wz2:'Ачкычты көчүрүп (AIza… менен башталат), бул жакка кайтыңыз — колдонмо өзү коёт',
  wz2b:'Буферден коюу',wzPh:'AIza…',wz3:'Текшерип туташтыруу',wzChk:'Ачкыч текшерилүүдө…',wzOk:'Gemini туташты! Сүрөткө тартсаңыз болот.',wzBad:'Ачкыч туура эмес: ',
  wzSkip:'Кийин — азырынча текст менен издөө',prov:'ЖИ кызматы',provG:'Google Gemini (колдонуучунун ачкычы, акысыз)',provO:'OpenRouter (акылуу ачкыч)',wzAgain:'Gemini’ни кайра туташтыруу',gmOn:'Gemini туташкан',
+ phCancel:'Жокко чыгаруу',phStop:'Жокко чыгарылды.',phSlow:'Модель бир мүнөттөн ашык жооп берген жок — башкасын сынап жатам.',
  gmBusy:'Gemini’нин бүгүнкү акысыз лимити бүттү. Кийинчерээк аракет кылыңыз же кодду «Издөө» аркылуу табыңыз',gmNone:'Бул ачкычтын акысыз тарифинде бир дагы Gemini модели жеткиликсиз.',
  demo:'ДЕМО',items:'позиция',
  demoBan:'Азыр демо-топтом жүктөлгөн (17 позиция, ставкасыз). «Маалымат» бөлүмүндө ЕАЭБ БББнын толук классификаторун жүктөңүз.',
@@ -354,7 +356,7 @@ const GM='https://generativelanguage.googleapis.com/v1beta/';
 // потом lite, потом прочие flash. Модели с бесплатным лимитом 0 запоминаем и пропускаем.
 const gmBad=()=>JSON.parse(localStorage.getItem('gm_bad')||'[]');
 async function gmModels(key){
-  const r=await fetch(GM+'models?pageSize=200',{headers:{'x-goog-api-key':key}});const j=await r.json();
+  const r=await fetch(GM+'models?pageSize=200',{headers:{'x-goog-api-key':key},signal:AbortSignal.timeout(20000)});const j=await r.json();
   if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
   const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''))
     .filter(n=>/^gemini/.test(n)&&!/image|tts|live|audio|embed|thinking|exp|robotics|computer/.test(n));
@@ -365,18 +367,27 @@ async function gmModels(key){
 }
 async function gmCall(text,img){
   const key=localStorage.getItem('gm_key');
-  const body=JSON.stringify({contents:[{parts:[{text},{inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}}]}],
-    generationConfig:{temperature:0.1,responseMimeType:'application/json'}});
-  const go=m=>fetch(GM+'models/'+m+':generateContent',{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body});
+  // быстрый режим: короткое «размышление» модели (если модель не понимает этот параметр — шлём без него)
+  const mk=think=>JSON.stringify({contents:[{parts:[{text},{inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}}]}],
+    generationConfig:Object.assign({temperature:0.1,responseMimeType:'application/json',maxOutputTokens:2048},think?{thinkingConfig:{thinkingLevel:'low'}}:{})});
+  const go=async(m,think)=>{
+    const c=new AbortController(),stop=()=>c.abort();PH.ctrl.signal.addEventListener('abort',stop);
+    const t=setTimeout(()=>{c.timedOut=true;c.abort()},60000); // одна модель — не дольше минуты
+    try{return await fetch(GM+'models/'+m+':generateContent',{method:'POST',signal:c.signal,headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:mk(think)})}
+    catch(e){if(PH.ctrl.signal.aborted)throw new Error(L().phStop);if(c.timedOut)return {status:408,ok:false,json:async()=>({error:{message:L().phSlow}})};throw e}
+    finally{clearTimeout(t);PH.ctrl.signal.removeEventListener('abort',stop)}};
   let list=null,saved=localStorage.getItem('gm_model'),last='';
   const queue=saved?[saved]:[];
-  for(let tries=0;tries<8;tries++){
+  for(let tries=0;tries<6;tries++){
     let model=queue.shift();
     if(!model){if(!list){list=(await gmModels(key)).filter(m=>!gmBad().includes(m)&&m!==saved);queue.push(...list)}model=queue.shift()}
     if(!model)break;
-    const r=await go(model);const j=await r.json().catch(()=>({}));
-    if(r.ok){localStorage.setItem('gm_model',model);return ((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('')}
+    PH.model=model;const el=document.getElementById('pm');if(el)el.textContent=model;
+    let think=!localStorage.getItem('gm_nothink'),r=await go(model,think),j=await r.json().catch(()=>({}));
+    if(r.status==400&&think&&/thinking/i.test(JSON.stringify(j))){localStorage.setItem('gm_nothink','1');r=await go(model,false);j=await r.json().catch(()=>({}))}
+    if(r.ok){localStorage.setItem('gm_model',model);return ((j.candidates||[])[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}
     const msg=(j.error&&j.error.message)||('HTTP '+r.status);last=msg;
+    if(r.status==408||r.status>=500){if(model===saved)localStorage.removeItem('gm_model');continue} // долго или сбой Google — следующая модель
     if(r.status==404||(r.status==429&&/limit:\s*0\b/.test(msg))||r.status==403&&/not.*(enabled|available)/i.test(msg)){
       // модели нет или на бесплатном тарифе она недоступна — пробуем следующую
       if(r.status==429){const b=gmBad();b.push(model);localStorage.setItem('gm_bad',JSON.stringify([...new Set(b)]))}
@@ -389,7 +400,7 @@ async function gmCall(text,img){
   throw new Error(L().gmNone+' '+last.slice(0,160));
 }
 async function orCall(text,img){
-  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',
+  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:AbortSignal.any?AbortSignal.any([PH.ctrl.signal,AbortSignal.timeout(90000)]):PH.ctrl.signal,
     headers:{'Authorization':'Bearer '+localStorage.getItem('or_key'),'Content-Type':'application/json','X-Title':'TNVED EAEU'},
     body:JSON.stringify({model:AI.model(),temperature:0.1,messages:[{role:'user',content:[{type:'text',text},{type:'image_url',image_url:{url:img}}]}]})});
   const j=await r.json();
@@ -437,7 +448,7 @@ function bindWizard(){
 let PH={img:null,res:null,busy:false,err:'',note:''};
 
 function shrink(file){return new Promise((ok,er)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{
-  const M=1280,s=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+  const M=1024,s=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
   cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);ok(cv.toDataURL('image/jpeg',.85))};im.onerror=er;im.src=fr.result};fr.onerror=er;fr.readAsDataURL(file)})}
 
 function prompt(note){
@@ -451,14 +462,15 @@ ${note?'Уточнение от инспектора: '+note+'\n':''}Пиши т
 "alternatives":[{"code":"10 цифр","name":"наименование","when":"в каком случае"}]}`;
 }
 async function askAI(){
-  PH.busy=true;PH.err='';PH.res=null;render();
+  PH.busy=true;PH.err='';PH.res=null;PH.ctrl=new AbortController();PH.t0=Date.now();render();
+  const tick=setInterval(()=>{const e=document.getElementById('pe');if(e)e.textContent=Math.round((Date.now()-PH.t0)/1000)+' с'},1000);
   try{
     const txt=await (AI.prov()=='gemini'?gmCall:orCall)(prompt(PH.note),PH.img);
     const m=txt.match(/\{[\s\S]*\}/);
     if(!m)throw new Error('ответ не в формате JSON');
     PH.res=JSON.parse(m[0]);
   }catch(e){PH.err=e.message}
-  PH.busy=false;if(tab=='photo'){render();const d=document.querySelector('.det')||document.getElementById('ask2');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})}
+  clearInterval(tick);PH.busy=false;if(tab=='photo'){render();const d=document.querySelector('.det')||document.getElementById('ask2');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})}
 }
 function codeLine(c,name,extra){
   c=digits(c);const inb=BY[c];
@@ -477,7 +489,8 @@ function viewPhoto(){
     h+=`<div class="card"><img class="prev" src="${PH.img}" alt=""><label>${L().phMore}</label><textarea class="f" id="nt">${esc(PH.note)}</textarea>
     <div class="btns" style="margin-top:12px"><button class="btn p" id="ask" ${noKey||PH.busy?'disabled':''}>🔎 ${L().phGo}</button><button class="btn" id="rst">↺ ${L().phRe}</button></div></div>`;
   }
-  if(PH.busy)h+=`<div class="card" style="text-align:center"><div class="spin"></div>${L().phWait}</div>`;
+  if(PH.busy)h+=`<div class="card" style="text-align:center"><div class="spin"></div>${L().phWait} <b id="pe">${Math.round((Date.now()-PH.t0)/1000)} с</b>
+    <div class="path" id="pm">${esc(PH.model||'')}</div><div class="btns" style="margin-top:10px"><button class="btn" id="pc">✕ ${L().phCancel}</button></div></div>`;
   if(PH.err)h+=`<div class="card" style="border-color:#f1b3ae">⚠️ ${L().phErr}${esc(PH.err)}<div class="btns" style="margin-top:10px"><button class="btn" id="ask2">${L().phAgain}</button></div></div>`;
   const R=PH.res;
   if(R){
@@ -496,6 +509,7 @@ function viewPhoto(){
   ['cam','gal'].forEach(id=>{const el=document.getElementById(id);if(el)el.onchange=pick});
   const nt=document.getElementById('nt');if(nt)nt.oninput=()=>PH.note=nt.value;
   ['ask','ask2'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=askAI});
+  const pc=document.getElementById('pc');if(pc)pc.onclick=()=>PH.ctrl&&PH.ctrl.abort();
   const rst=document.getElementById('rst');if(rst)rst.onclick=()=>{PH={img:null,res:null,busy:false,err:'',note:''};render()};
   const cpa=document.getElementById('cpa');if(cpa)cpa.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(digits(R.code));toast(L().copied)};
 }
